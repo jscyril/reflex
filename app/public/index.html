@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflex</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #111; color: #eee; text-align: center; }
+  #pad { height: 55vh; display: flex; align-items: center; justify-content: center; font-size: 2rem;
+         cursor: pointer; user-select: none; background: #333; transition: background .1s; }
+  #pad.wait { background: #b33; } #pad.go { background: #2a2; }
+  input, button { font-size: 1rem; padding: .4rem .8rem; margin: .3rem; }
+  ol { display: inline-block; text-align: left; }
+  footer { color: #777; font-size: .8rem; margin: 1rem; }
+</style>
+</head>
+<body>
+<button id="pad" type="button">Click to start</button>
+<p id="result" aria-live="polite"></p>
+<form id="save" hidden>
+  <input id="name" maxlength="20" placeholder="Your name" required aria-label="Your name">
+  <button>Save score</button>
+</form>
+<h2>Top 10</h2>
+<ol id="board"></ol>
+<footer id="ver"></footer>
+<script>
+const pad = document.getElementById('pad'), result = document.getElementById('result');
+const form = document.getElementById('save'), board = document.getElementById('board');
+let state = 'idle', start = 0, timer, last = 0;
+
+function render(scores) {
+  board.replaceChildren(...scores.map(s => {
+    const li = document.createElement('li'); li.textContent = `${s.name} — ${s.ms} ms`; return li;
+  }));
+}
+
+pad.onclick = () => {
+  if (state === 'idle' || state === 'done') {
+    state = 'wait'; pad.className = 'wait'; pad.textContent = 'Wait for green…'; form.hidden = true;
+    timer = setTimeout(() => { state = 'go'; pad.className = 'go'; pad.textContent = 'CLICK!'; start = performance.now(); },
+                       1000 + Math.random() * 3000);
+  } else if (state === 'wait') {
+    clearTimeout(timer); state = 'done'; pad.className = ''; pad.textContent = 'Too soon! Click to retry';
+  } else if (state === 'go') {
+    last = Math.round(performance.now() - start); state = 'done'; pad.className = '';
+    pad.textContent = 'Click to play again'; result.textContent = `${last} ms`; form.hidden = false;
+  }
+};
+
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: document.getElementById('name').value, ms: last }) });
+  const data = await r.json();
+  if (!r.ok) { result.textContent = data.error; return; }
+  form.hidden = true; render(data);
+};
+
+fetch('/api/scores').then(r => r.json()).then(render);
+fetch('/health').then(r => r.json()).then(h => document.getElementById('ver').textContent = `version ${h.version}`);
+</script>
+</body>
+</html>

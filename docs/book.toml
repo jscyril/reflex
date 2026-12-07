@@ -1,0 +1,9 @@
+[book]
+title = "Reflex: Hands-on DevOps, Start to Finish"
+authors = []
+language = "en"
+src = "src"
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"

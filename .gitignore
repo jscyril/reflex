@@ -1,0 +1,10 @@
+node_modules/
+.terraform/
+*.tfstate
+*.tfstate.*
+.env
+docs/book/
+*.pem
+*.tfvars
+!example.tfvars
+tfplan
