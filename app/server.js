@@ -137,3 +137,5 @@ if (require.main === module) {
 }
 
 module.exports = { server, reset: () => { memory = []; } };
+
+// For local dev, run: node server.js
