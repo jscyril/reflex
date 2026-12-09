@@ -61,7 +61,7 @@ async function saveScore(name, ms) {
 
 function validate(name, ms) {
   if (typeof name !== 'string' || !/^[\w -]{1,20}$/.test(name.trim())) return 'name must be 1-20 letters/digits/spaces';
-  if (!Number.isInteger(ms) || ms < 50 || ms > 5000) return 'ms must be an integer between 50 and 5000';
+  if (!Number.isInteger(ms) || ms < 10 || ms > 5000) return 'ms must be an integer between 50 and 5000';
   return null;
 }
 

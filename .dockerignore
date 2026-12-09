@@ -1,0 +1,10 @@
+.git
+**/node_modules
+.github
+docs
+k8s
+helm
+monitoring
+terraform
+aws
+*.md
