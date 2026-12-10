@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   test:
@@ -20,3 +23,28 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
       - run: npm test
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> $GITHUB_ENV 
+      - name: Build image
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t $IMAGE:${{ github.sha }} .
+
+      - name: Smoke test the container
+        run: |
+          docker run -d --name app -p 3000:3000 $IMAGE:${{ github.sha }}
+          for i in $(seq 10); do curl -sf localhost:3000/health && exit 0; sleep 1; done
+          docker logs app; exit 1
+
+      - name: Scan for HIGH/CRITICAL vulnerabilities
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
+            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed $IMAGE:${{ github.sha }}
+      - name: Push to GitHub Container Registry
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker push $IMAGE:${{ github.sha }}
+
