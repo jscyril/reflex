@@ -163,7 +163,9 @@ Commit and push the Jenkinsfile.
 
 **New Item → name `reflex` → Multibranch Pipeline**:
 - Branch Sources → **Add source → GitHub** (or Git) → repository URL `https://github.com/<you>/reflex.git`
-  (public repos need no credentials)
+  → **Credentials → Add → Username with password**: your GitHub username + a PAT (read-only
+  Contents/Metadata), ID `github`. Without it Jenkins scans anonymously (60 API calls/hour),
+  a 1-minute scan burns that fast, and the scan log stalls on "Jenkins-Imposed API Limiter ... Sleeping".
 - Build Configuration: by Jenkinsfile, path `Jenkinsfile`
 - Scan Multibranch Pipeline Triggers: ✅ Periodically, interval **1 minute**
 

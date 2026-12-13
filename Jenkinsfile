@@ -5,7 +5,9 @@ pipeline {
     IMAGE = "docker.io/jscyril1/reflex"
     TAG = "${env.GIT_COMMIT.substring(0, 7)}"
   }
-
+  parameters {
+    booleanParam(name: 'SKIP_SCAN', defaultValue: false, description: 'Skip the Trivy scan')
+  }
   options {
     timestamps()
     timeout(time: 20, unit: 'MINUTES')
@@ -38,6 +40,7 @@ pipeline {
     }
 
     stage('Scan') {
+      when { not { expression { params.SKIP_SCAN } } }
       steps {
         sh '''docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
 	      image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed $IMAGE:$TAG'''
