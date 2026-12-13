@@ -8,3 +8,4 @@ docs/book/
 *.tfvars
 !example.tfvars
 tfplan
+jenkins.tgz
