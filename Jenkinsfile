@@ -40,7 +40,7 @@ pipeline {
     stage('Scan') {
       steps {
         sh '''docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
-	      image --exit-code 1 --severity HIGH, CRITICAL --ignore-unfixed $IMAGE:$TAG'''
+	      image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed $IMAGE:$TAG'''
       }
     }
     stage('Push') {
@@ -49,7 +49,7 @@ pipeline {
         withCredentials([usernamePassword(credentialsId: 'dockerhub',
 	                                  usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
 	  sh'''
-	    echo "$DH_TOKEN" | docker login --u "$DH_USER" --password-stdin
+	    echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
 	    docker push $IMAGE:$TAG
 	  '''
 	}
